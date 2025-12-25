@@ -1,11 +1,85 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.tsx';
+import Sidebar from '../components/Sidebar.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const dataTrending = await fetch(new URL('/api/rawg/games', Astro.request.url));
+const games = await dataTrending.json();
+
+const searchQuery = Astro.url.searchParams.get('topic') || '';
+
+if(!games || games.length === 0) {
+	throw new Error('No games found');
+}
+
+const topNews = games.results.slice(0, 5);
+let rotateNews: any = []
+
+if(searchQuery && searchQuery !== ''){
+	if(searchQuery !== 'games'){
+		const response = await fetch(new URL(`/api/rawg/${searchQuery}`, Astro.request.url));
+		const data = await response.json();
+		rotateNews = data.results
+	}else{
+		rotateNews = games.results.slice(6);
+	}
+}
+
 ---
 
 <Layout>
-	<Welcome />
+
+	<div class="contenedor">
+        <div class="sidebar">
+			<Sidebar topNews={topNews} />
+        </div>
+		<main class="main-content" >
+			{ rotateNews.length > 0 ? 
+				(<Hero rotateNews={rotateNews} topic={searchQuery} client:load/>) : (
+					<form action="/" method="get" class="w-full h-screen flex justify-center items-center">
+						<div class="p-5 space-y-5 bg-slate-700 text-white">
+							<h1 class="text-2xl">Select Information</h1>
+							<section class="flex flex-row gap-2 items-center">
+								<label for="topic">Select topic</label>
+								<select name="topic" id="topic" class="border-2 p-1">
+									<option value="games">Games</option>
+									<option value="genres">Genres</option>
+									<option value="publishers">Publishers</option>
+									<option value="platforms">Platforms</option>
+									<option value="stores">Stores</option>
+									<option value="tags">Tags</option>
+								</select>
+							</section>
+							<input type="submit" value="Search" class="border-2 px-1 w-full"/>
+						</div>
+					</form>
+				)
+			}
+        </main>
+    </div>
+
 </Layout>
+
+<style>
+	option{
+		color: black;
+	}
+	.contenedor {
+		width: 100%;
+	    display: flex;
+	    gap: 0.5rem;
+		background-color: #F7F7F7;
+		height: 100vh;
+	}
+	.main-content { 
+		flex: 3;
+	}
+	.sidebar { 
+		flex: 1;
+	}
+	.sidebar {
+	    background-color: white;
+	    border-radius: 5px;
+	    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+	}
+</style>

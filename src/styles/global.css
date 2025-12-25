@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@tailwind utilities;
+
+@layer utilities {
+  /* Oculta la barra de desplazamiento para Chrome, Safari y Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Oculta la barra de desplazamiento para IE, Edge y Firefox */
+  .no-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+}

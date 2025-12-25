@@ -1,0 +1,76 @@
+---
+interface Props {
+  topNews: any[];
+  class?: string;
+  [x: string]: any;
+}
+
+const { topNews, class: className, ...rest } = Astro.props;
+---
+
+<aside class="w-full h-full flex flex-col">
+    <header class='flex items-center gap-3 border-b px-3 py-2 text-2xl font-bold'>
+         <picture>🔥</picture>
+        <h2>
+            <a href="/">Más Importantes</a>
+        </h2>
+    </header>
+            
+    <div class="p-2 space-y-3 overflow-y-auto">
+        {topNews.map((item, index) => (
+            <ol class="news-item">
+                <li class="flex items-center gap-3 mb-2">
+                    <div class="flex items-center justify-center w-7 h-7 rounded-lg 
+                bg-linear-to-br from-slate-200 to-slate-300 min-w-7">
+                <span class="text-sm font-bold text-slate-700 dark:text-slate-200">
+                    {String(index + 1).padStart(2, "0")}
+                </span>
+                    </div>
+                    <div class="text-xl font-semibold text-slate-900 underline ">
+                        {item.name}
+                    </div>
+                </li>
+                <li class="text-sm text-slate-600  line-clamp-2 leading-relaxed ml-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <section class="col-span-2">
+                            <span>
+                                Plataforma:
+                            </span>
+                            <p>
+                                {item.platforms?.slice(0, 3).map((p: any) => p.platform.name).join(', ')}
+                            </p>
+                        </section>
+                        <section>
+                            <span>
+                                Genero:
+                            </span>
+                            <p>
+                                {item.genres?.slice(0,3).map((g: any) => g.name).join(', ')}
+                            </p>
+                        </section>
+                        <section class="col-span-2">
+                            Fecha Salida {item.released}
+                        </section>
+                        <section>
+                            <span>
+                                Rating: {item.rating}
+                            </span>
+                        </section>
+                    </div>
+                    
+                </li>
+            </ol>
+        ))}
+        
+    </div>
+</aside>
+
+<style>
+    section {
+        display: flex;
+        flex-direction: column;
+    }
+    section span {
+        font-weight: 600;
+    }
+</style>
